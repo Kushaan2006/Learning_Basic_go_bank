@@ -19,4 +19,13 @@ func main() {
 		fmt.Println(*account)
 	}
 
+	eren.deposit(100)
+	eren.withdraw(50)
+	eren.withdraw(100)
+	eren.deposit(0.5)
+	eren.deposit(200)
+	eren.withdraw(300)
+
+	fmt.Println(eren.getDetails())
+
 }

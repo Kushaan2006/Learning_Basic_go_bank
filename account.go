@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 type Account struct {
 	balance float64
 	id      int
@@ -16,4 +18,38 @@ func newAccount(name string, id int) *Account {
 
 func (a *Account) getId() int {
 	return a.id
+}
+
+func (a *Account) getName() string {
+	return a.name
+}
+
+func (a *Account) getBalance() float64 {
+	return a.balance
+}
+
+func (a *Account) getDetails() string {
+	return fmt.Sprintf("Account Name: %s, Account ID: %d, Balance: %.2f", a.name, a.id, a.balance)
+}
+
+func (a *Account) deposit(amount float64) {
+	if amount < 1 {
+		fmt.Println("Deposit amount must be at least 1.")
+		return	
+	}
+	a.balance += amount
+	fmt.Printf("Deposited %.2f to account %s. New balance: %.2f\n", amount, a.name, a.balance)
+}
+
+func (a *Account) withdraw(amount float64) {
+	if amount < 1 {
+		fmt.Println("Withdrawal amount must be at least 1.")
+		return
+	}
+	if amount > a.balance {
+		fmt.Println("Insufficient balance for withdrawal.")
+		return
+	}
+	a.balance -= amount
+	fmt.Printf("Withdrew %.2f from account %s. New balance: %.2f\n", amount, a.name, a.balance)
 }
