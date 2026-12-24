@@ -2,6 +2,15 @@ package main
 
 import "fmt"
 
+type Account_Temp interface {
+	getId() int
+	getName() string
+	getBalance() float64
+	getDetails() string
+	deposit(amount float64)
+	withdraw(amount float64)
+}
+
 type Account struct {
 	balance float64
 	id      int
