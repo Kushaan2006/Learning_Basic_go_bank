@@ -1,16 +1,19 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"net/http"
+)
 
-func main() {
-	eren := newAccount("eren", 1)
+func work() {
+	var eren BankAccount = newAccount("eren", 1)
 	println(eren.getId())
 
 	grisha := newAccount("grisha", 2)
 	karla := newAccount("karla", 3)
 
 	family1 := newFamily("Jager", 1)
-	family1.addAccount(eren)
+	family1.addAccount(eren.(*Account))
 	family1.addAccount(grisha)
 	family1.addAccount(karla)
 	fmt.Println(family1.getAccounts())
@@ -28,4 +31,32 @@ func main() {
 
 	fmt.Println(eren.getDetails())
 
+}
+
+func home(w http.ResponseWriter, r *http.Request) {
+	fmt.Println(r.Method)
+	fmt.Println(r.URL.Path)
+	fmt.Println(r.Host)
+	fmt.Println(r.RemoteAddr)
+	fmt.Fprintln(w, "Welcome to the Bank!")
+	// w.Write([]byte("Welcome to the Bank!"))
+}
+
+var eren *Account = newAccount("eren", 1)
+
+func getAcc(w http.ResponseWriter, r *http.Request) {
+	
+	eren.deposit(100)
+	eren.withdraw(50)
+	fmt.Fprintln(w, eren.getDetails())
+}
+
+func main() {
+	work()
+	http.HandleFunc("GET /", home)
+	http.HandleFunc("GET /getAcc", getAcc)
+	err :=http.ListenAndServe(":8080", nil)
+	if err != nil {
+		fmt.Println("Error starting server:", err)
+	}
 }

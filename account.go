@@ -1,14 +1,17 @@
 package main
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
-type Account_Temp interface {
+type BankAccount interface {
 	getId() int
 	getName() string
 	getBalance() float64
 	getDetails() string
 	deposit(amount float64)
-	withdraw(amount float64)
+	withdraw(amount float64) error
 }
 
 type Account struct {
@@ -50,15 +53,16 @@ func (a *Account) deposit(amount float64) {
 	fmt.Printf("Deposited %.2f to account %s. New balance: %.2f\n", amount, a.name, a.balance)
 }
 
-func (a *Account) withdraw(amount float64) {
+func (a *Account) withdraw(amount float64) error {
 	if amount < 1 {
 		fmt.Println("Withdrawal amount must be at least 1.")
-		return
+		return errors.New("Withdrawal amount must be at least 1.")
 	}
 	if amount > a.balance {
 		fmt.Println("Insufficient balance for withdrawal.")
-		return
+		return errors.New("Insufficient balance for withdrawal.")
 	}
 	a.balance -= amount
 	fmt.Printf("Withdrew %.2f from account %s. New balance: %.2f\n", amount, a.name, a.balance)
+	return nil
 }
