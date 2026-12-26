@@ -20,6 +20,12 @@ type Account struct {
 	name    string
 }
 
+type AccountResponse struct {
+    Name    string `json:"name"`
+    Id      int    `json:"id"`
+    Balance float64 `json:"balance"`
+}
+
 func newAccount(name string, id int) *Account {
 	return &Account{
 		balance: 0.0,

@@ -1,7 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 )
 
@@ -48,13 +50,51 @@ func getAcc(w http.ResponseWriter, r *http.Request) {
 	
 	eren.deposit(100)
 	eren.withdraw(50)
-	fmt.Fprintln(w, eren.getDetails())
+	eren.withdraw(100)
+	eren.deposit(0.5)
+	eren.deposit(200)
+	eren.withdraw(300)
+
+	response := AccountResponse{
+		Name:    eren.getName(),
+		Id:      eren.getId(),
+		Balance: eren.getBalance(),
+	}
+	
+	data, err := json.Marshal(response)
+	// data, err := json.Marshal(eren)
+	if err != nil {
+		http.Error(w, "Error encoding JSON", http.StatusInternalServerError)
+		return
+	}
+	// w.Header().Set("Content-Type", "application/json")
+	w.Write(data)
+}
+
+func createAcc(w http.ResponseWriter, r *http.Request) {
+	data, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "Error reading request body", http.StatusInternalServerError)
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{
+			"msg": "fail",
+		})
+		return
+	}
+	fmt.Println("Received data:", string(data))
+	w.Header().Set("Content-Type", "application/json")
+w.WriteHeader(http.StatusOK)
+
+json.NewEncoder(w).Encode(map[string]string{
+    "msg": "success",
+})
 }
 
 func main() {
 	work()
 	http.HandleFunc("GET /", home)
 	http.HandleFunc("GET /getAcc", getAcc)
+	http.HandleFunc("POST /createAcc", createAcc);
 	err :=http.ListenAndServe(":8080", nil)
 	if err != nil {
 		fmt.Println("Error starting server:", err)
